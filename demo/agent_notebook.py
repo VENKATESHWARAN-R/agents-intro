@@ -1,11 +1,11 @@
 import marimo
 
-__generated_with__ = "0.10.0"
+__generated_with = "0.23.13"
 app = marimo.App(width="medium")
 
 
 @app.cell
-def __():
+def _():
     import marimo as mo
 
     mo.md(
@@ -24,11 +24,11 @@ def __():
         6. **The bill** — total tokens and estimated cost
         """
     )
-    return mo,
+    return (mo,)
 
 
 @app.cell
-def __():
+def _():
     import json
     import os
     import subprocess
@@ -49,36 +49,22 @@ def __():
     )
 
     usage_totals = {"input_tokens": 0, "output_tokens": 0, "total_tokens": 0}
-    return (
-        API_KEY,
-        MODEL,
-        PLAYGROUND,
-        client,
-        json,
-        load_dotenv,
-        os,
-        subprocess,
-        usage_totals,
-        Path,
-        OpenAI,
-    )
+    return API_KEY, MODEL, PLAYGROUND, client, json, subprocess, usage_totals
 
 
 @app.cell
-def __(mo):
-    mo.md(
-        """
-        ## Step 1: Bare LLM Call
+def _(mo):
+    mo.md("""
+    ## Step 1: Bare LLM Call
 
-        An LLM on its own can only produce text. It can't read files,
-        run commands, or touch your codebase. Let's prove it.
-        """
-    )
+    An LLM on its own can only produce text. It can't read files,
+    run commands, or touch your codebase. Let's prove it.
+    """)
     return
 
 
 @app.cell
-def __(API_KEY, MODEL, client, mo, usage_totals):
+def _(API_KEY, MODEL, client, mo, usage_totals):
     if not API_KEY:
         mo.md("**Set `OPENROUTER_API_KEY` in `.env` to run this cell.**")
     else:
@@ -110,25 +96,23 @@ def __(API_KEY, MODEL, client, mo, usage_totals):
 
 
 @app.cell
-def __(mo):
-    mo.md(
-        """
-        ## Step 2: Tools — Hands and Eyes
+def _(mo):
+    mo.md("""
+    ## Step 2: Tools — Hands and Eyes
 
-        Tools let the LLM interact with the real world. We define three:
+    Tools let the LLM interact with the real world. We define three:
 
-        | Tool | What it does |
-        |------|-------------|
-        | `read_file` | Read a file from the playground |
-        | `write_file` | Write/update a file |
-        | `run_shell` | Execute a shell command |
-        """
-    )
+    | Tool | What it does |
+    |------|-------------|
+    | `read_file` | Read a file from the playground |
+    | `write_file` | Write/update a file |
+    | `run_shell` | Execute a shell command |
+    """)
     return
 
 
 @app.cell
-def __(PLAYGROUND, json, subprocess):
+def _(PLAYGROUND, json, subprocess):
     def read_file(path: str) -> str:
         target = (PLAYGROUND / path).resolve()
         if not str(target).startswith(str(PLAYGROUND.resolve())):
@@ -219,34 +203,32 @@ def __(PLAYGROUND, json, subprocess):
         except Exception as e:
             return f"Error: {e}"
 
-    return TOOL_DEFINITIONS, TOOL_FUNCTIONS, execute_tool, read_file, run_shell, write_file
+    return TOOL_DEFINITIONS, execute_tool
 
 
 @app.cell
-def __(mo):
-    mo.md(
-        """
-        ## Step 3: The Agent Loop
+def _(mo):
+    mo.md("""
+    ## Step 3: The Agent Loop
 
-        This ~25-line loop **is** the agent. Everything else is plumbing.
+    This ~25-line loop **is** the agent. Everything else is plumbing.
 
-        ```
-        while the LLM wants to call tools:
-            1. Send messages to LLM
-            2. If LLM returns tool calls → execute them
-            3. Feed results back to LLM
-            4. Repeat
-        When LLM stops calling tools → done
-        ```
-        """
-    )
+    ```
+    while the LLM wants to call tools:
+        1. Send messages to LLM
+        2. If LLM returns tool calls → execute them
+        3. Feed results back to LLM
+        4. Repeat
+    When LLM stops calling tools → done
+    ```
+    """)
     return
 
 
 @app.cell
-def __(MODEL, TOOL_DEFINITIONS, client, execute_tool, mo, usage_totals):
+def _(MODEL, TOOL_DEFINITIONS, client, execute_tool, usage_totals):
     SYSTEM_PROMPT = """You are a coding assistant with tools to read/write files and run shell commands.
-When given a task: read relevant files, fix the code, run tests, iterate if needed, then summarize."""
+    When given a task: read relevant files, fix the code, run tests, iterate if needed, then summarize."""
 
     def run_agent(task: str, max_turns: int = 15) -> tuple[str, list[str]]:
         messages = [
@@ -285,26 +267,24 @@ When given a task: read relevant files, fix the code, run tests, iterate if need
 
         return "Max turns reached", log
 
-    return SYSTEM_PROMPT, run_agent
+    return (run_agent,)
 
 
 @app.cell
-def __(mo):
-    mo.md(
-        """
-        ## Step 4: Run the Real Task
+def _(mo):
+    mo.md("""
+    ## Step 4: Run the Real Task
 
-        The playground has a `calculator.py` with a planted bug
-        (tax is subtracted instead of added) and a failing test.
+    The playground has a `calculator.py` with a planted bug
+    (tax is subtracted instead of added) and a failing test.
 
-        **Click run on the next cell** and watch the agent loop in action.
-        """
-    )
+    **Click run on the next cell** and watch the agent loop in action.
+    """)
     return
 
 
 @app.cell
-def __(API_KEY, MODEL, mo, run_agent, usage_totals):
+def _(API_KEY, mo, run_agent):
     _task = (
         "Read todo.md for the task. Fix the bug in calculator.py "
         "so all tests in test_calculator.py pass. Run tests to verify."
@@ -331,33 +311,35 @@ def __(API_KEY, MODEL, mo, run_agent, usage_totals):
     return
 
 
-@app.cell
-def __(MODEL, mo, usage_totals):
-  # Rough pricing for demo model
-    _rates = {"input": 0.80, "output": 4.00}
-    _cost = (
-        usage_totals["input_tokens"] / 1_000_000 * _rates["input"]
-        + usage_totals["output_tokens"] / 1_000_000 * _rates["output"]
-    )
+app._unparsable_cell(
+    """
+    # Rough pricing for demo model
+      _rates = {\"input\": 0.80, \"output\": 4.00}
+      _cost = (
+          usage_totals[\"input_tokens\"] / 1_000_000 * _rates[\"input\"]
+          + usage_totals[\"output_tokens\"] / 1_000_000 * _rates[\"output\"]
+      )
 
-    mo.md(
-        f"""
-        ## Step 5: The Bill
+      mo.md(
+          f\"\"\"
+          ## Step 5: The Bill
 
-        | Metric | Value |
-        |--------|-------|
-        | Model | `{MODEL}` |
-        | Input tokens | {usage_totals["input_tokens"]:,} |
-        | Output tokens | {usage_totals["output_tokens"]:,} |
-        | Total tokens | {usage_totals["total_tokens"]:,} |
-        | **Estimated cost** | **${_cost:.4f}** |
+          | Metric | Value |
+          |--------|-------|
+          | Model | `{MODEL}` |
+          | Input tokens | {usage_totals[\"input_tokens\"]:,} |
+          | Output tokens | {usage_totals[\"output_tokens\"]:,} |
+          | Total tokens | {usage_totals[\"total_tokens\"]:,} |
+          | **Estimated cost** | **${_cost:.4f}** |
 
-        This single bug-fix triggered multiple LLM round-trips (one per tool call).
-        In Copilot Agent mode, the same pattern applies — which is why credits
-        disappear faster than you'd expect.
-        """
-    )
-    return
+          This single bug-fix triggered multiple LLM round-trips (one per tool call).
+          In Copilot Agent mode, the same pattern applies — which is why credits
+          disappear faster than you'd expect.
+          \"\"\"
+      )
+    """,
+    name="_"
+)
 
 
 if __name__ == "__main__":

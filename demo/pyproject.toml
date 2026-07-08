@@ -2,12 +2,12 @@
 name = "agents-intro-demo"
 version = "0.1.0"
 description = "Minimal coding agent demo for AI Agents intro presentation"
-requires-python = ">=3.11"
+requires-python = ">=3.14"
 dependencies = [
-    "marimo>=0.10.0",
-    "openai>=1.50.0",
-    "python-dotenv>=1.0.0",
-    "pytest>=8.0.0",
+    "marimo>=0.23.13",
+    "openai>=2.38.0",
+    "python-dotenv>=1.2.2",
+    "pytest>=9.1.1",
 ]
 
 [project.scripts]
